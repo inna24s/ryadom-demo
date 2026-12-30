@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Демо чат-бота «Рядом». Попробуйте запись на консультацию с вымышленными данными. Заявки и звонки отключены.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#eef5f1">
+<title>Рядом · Демо чат-бота линии поддержки</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#203e39;--teal:#237664;--dim:#617a73;--line:#e4ece8;--coral:#b54c39;--h:clamp(15px,1.9dvh,17px)}
+body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#e6f1ec;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden}
+#land{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+button,input{font:inherit;color:inherit}
+button{border:none;cursor:pointer;background:none;padding:0;touch-action:manipulation;transition:background .16s,box-shadow .16s,transform .15s}
+button:active{transform:scale(.982)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #398a77;outline-offset:2px}
+button:disabled{cursor:default}
+svg{display:block;flex-shrink:0}
+.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+#app{width:min(594px,96vw);height:min(812px,calc(100dvh - clamp(24px,8vh,92px)));overflow:hidden;display:flex;flex-direction:column;background:#fff;border-radius:29px;box-shadow:0 24px 80px #173a3740,0 4px 18px #33574d14;border:1px solid #fffc}
+header,footer{flex:none;background:white;z-index:1}
+header{display:flex;align-items:center;gap:13px;padding:18px 24px;border-bottom:1px solid var(--line)}
+.brand{flex:1}
+.avatar{width:50px;height:50px;border-radius:50%;background:#ffead3}
+h1{font-size:22px;letter-spacing:-.6px;line-height:1.13;margin:0;font-weight:700}
+.sub{font-size:13px;color:var(--dim);margin-top:3px;line-height:1.35}
+.urgent,.round,.menu,.send,.badge,.demo,.choice,.text-action,.toggle,.date{display:flex;align-items:center;justify-content:center}
+.urgent{border-radius:24px;color:var(--coral);gap:8px;font-weight:650;font-size:16px;padding:10px 16px;background:#fff0eb}
+.urgent .i{width:18px;height:18px;stroke-width:2}
+.urgent:hover{background:#ffe3d9}
+.round{height:40px;width:40px;color:var(--dim);border-radius:50%;margin-right:-9px}
+.round:hover,.demo:hover{background:#edf5f2}
+#feed{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b9d1c9 transparent;background:#f3f7f5;min-height:0;padding:20px 27px 24px;display:flex;flex-direction:column;gap:16px;scroll-padding:10px}
+#feed>*{flex:none}
+.date{font-size:12px;color:#607b71;gap:12px;line-height:16px}
+.date:before,.date:after{content:"";width:36px;height:1px;background:#d7e3dd}
+.turn{display:flex;align-items:flex-start;gap:10px;animation:enter .22s ease-out}
+@keyframes enter{from{opacity:.15;transform:translateY(5px)}to{opacity:1;transform:none}}
+.turn .avatar{width:34px;height:34px;margin-top:3px}
+.stack{display:grid;min-width:0;width:min(438px,calc(100% - 44px));gap:11px}
+.bubble,.choice,.question{border:1px solid #e3ebe6;box-shadow:0 2px 3px #253c3405;background:#fff}
+.bubble{border-radius:6px 21px 21px 21px;overflow:hidden}
+.copy{padding:16px 19px;font-size:var(--h);line-height:1.44;overflow-wrap:anywhere}
+.copy::after{display:block;content:"";clear:both}
+.hero{width:100%;height:clamp(100px,15.8dvh,145px);background:#e2f1e7}
+.copy strong{display:block;font-size:1.11em;letter-spacing:-.24px;line-height:1.34;font-weight:650}
+p{margin:0}
+.copy>*+*,dialog p+p{margin-top:9px}
+.copy .time,.own .time{font-size:11px;line-height:1.2;float:right;margin:6px 0 0 10px;color:#748780;font-variant-numeric:tabular-nums}
+.copy p:last-of-type{margin-bottom:0}
+.copy .end{font-weight:550}
+.controls{display:grid;gap:9px}
+.choice,.question{border-radius:16px;font-weight:550;text-align:left;gap:13px;justify-content:flex-start;min-height:55px;padding:10px 15px 10px 13px;width:100%;font-size:16px;line-height:1.3}
+.choice .arrow{margin-left:auto;color:#899b95;width:18px}
+.choice:hover,.question:hover{background:#fafffc;box-shadow:0 3px 11px #2c695415;border-color:#accfc2;transform:translateY(-1px)}
+.choice:active{transform:scale(.985)}
+.badge{width:37px;height:37px;flex-shrink:0;border-radius:50%;color:var(--teal);background:#dcf2ea}
+.badge.red{background:#ffe8df;color:#c6533d}
+.badge.blue{background:#e9edfc;color:#526caf}
+.redtxt{color:var(--coral)}
+.choice.primary{justify-content:center;background:var(--teal);color:white;border-color:transparent;padding:14px}
+.choice.primary:hover,.send:hover{background:#185e50}
+.choice.primary:disabled{background:#dae4e0;color:#687b75;box-shadow:none;transform:none}
+.choice.plain{padding-left:18px;min-height:49px}
+.text-action{padding:8px 12px;color:var(--teal);gap:7px;min-height:40px;font-size:15px;font-weight:550;border-radius:12px}
+.text-action:hover{background:#e3efea}
+.own{align-self:flex-end;max-width:81%;padding:11px 15px;border-radius:18px 5px 18px 18px;background:#d8eee4;font-size:var(--h);overflow-wrap:anywhere;animation:enter .15s ease-out}
+.own .time{color:#527769}
+footer{padding:15px 22px 10px;border-top:1px solid var(--line)}
+form{display:flex;gap:10px;align-items:center}
+.menu{height:46px;background:#e5f3ed;color:var(--teal);border-radius:23px;font-size:15px;font-weight:600;gap:7px;padding:0 15px}
+.menu:hover{background:#d7ebe3}
+.menu .i{width:18px}
+input{min-width:0;flex:1;height:46px;font-size:16px;padding:0 17px;border-radius:25px;border:1px solid #e8efeb;background:#f4f7f5;outline:none}
+input::placeholder{color:#788a83}
+input:focus{border-color:#77ad9d;background:white;outline:none;box-shadow:0 0 0 3px #c7e5d966}
+.send{width:46px;height:46px;background:var(--teal);color:white;border-radius:50%}
+.send .i{margin-left:-2px}
+.demo{margin:9px auto 0;color:#62766e;gap:6px;font-size:12px;min-height:26px;border-radius:10px;padding:0 7px}
+.demo .i{width:15px;height:15px}
+.step{font-size:12px;color:var(--teal);font-weight:650;letter-spacing:.1px}
+.muted{color:var(--dim);font-size:.92em}
+.inline{display:inline;padding:0;color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-align:left}
+.summary{display:grid;gap:6px;font-size:15px;margin-top:12px}
+.summary div{display:grid;grid-template-columns:38% auto;gap:8px}
+.summary dt{color:var(--dim)}
+.summary dd{margin:0;font-weight:550;min-width:0}
+label{cursor:pointer}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#35544c;padding:4px 3px}
+input[type=checkbox]{flex:none;width:20px;height:20px;padding:0;margin:0;accent-color:var(--teal);cursor:pointer}
+.urgent-copy{background:#fff7f2}
+.number{color:var(--coral);display:flex;align-items:center;gap:11px;font-size:34px;font-weight:650}
+.number .i{width:27px;height:27px}
+dialog{color:var(--ink);padding:26px;border:none;border-radius:24px;width:min(420px,92vw);box-shadow:0 24px 72px #18342f35}
+dialog::backdrop{background:#122c2959;backdrop-filter:blur(4px)}
+h2{font-size:21px;letter-spacing:-.35px;line-height:1.24;margin:0 0 16px}
+dialog p{font-size:15px}
+dialog .controls{margin-top:18px}
+.toggle{justify-content:flex-start;gap:10px;font-size:15px;margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-height:810px){
+ #app{height:calc(100dvh - 32px)}
+ header{padding-block:14px}
+ #feed{gap:13px;padding-block:16px}
+ .copy{padding:13px 17px}
+ .choice{padding-block:8px}
+ footer{padding-block:12px 6px}
+ .demo{margin-top:6px}
+ .controls{gap:7px}
+}
+@media(max-width:620px){
+ #app{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}
+ #land{display:none}
+ header{gap:9px;padding:calc(12px + env(safe-area-inset-top)) 15px 12px}
+ h1{font-size:20px}.sub{font-size:12px}
+ .avatar{width:43px;height:43px}
+ .urgent{padding:10px 13px;font-size:15px;gap:6px}
+ .round{margin-left:-5px}
+ #feed{padding:16px 14px 20px;gap:14px}
+ .turn{gap:7px}
+ .turn .avatar{display:none}
+ .stack{width:min(440px,97%)}
+ .copy{padding:15px;font-size:16px}
+ .choice{font-size:15px;gap:10px;padding:9px 12px}
+ .hero{height:clamp(95px,31vw,136px)}
+ footer{padding:11px 12px calc(5px + env(safe-area-inset-bottom))}
+ form{gap:7px}
+ .menu{padding:0 13px;font-size:14px}
+ .demo{font-size:11px;margin-top:5px}
+ .send,.menu,input{height:44px}
+ .send{width:44px}
+ input{padding:0 13px}
+}
+@media(max-width:360px){.menu span{display:none}.sub{font-size:11px}.demo{padding:0;font-size:10px}.choice{gap:7px}.badge{width:32px;height:32px}}
+@media(max-height:700px){.hero{height:89px}#feed{padding-block:10px;gap:10px}.copy{font-size:15px;padding:12px 15px}.copy>*+*{margin-top:6px}.choice{min-height:48px;padding-block:6px}.badge{width:33px;height:33px}}
+@media(min-width:621px) and (max-height:810px){.hero{height:130px}}
+@media(min-width:621px) and (max-height:700px){.hero{height:115px}}
+@media(max-width:360px) {
+ header{padding:10px 12px;gap:7px}.urgent{padding:8px 10px}.round{width:32px;margin-right:-3px}
+ .stack{width:100%}.choice{font-size:14px;gap:6px;padding-inline:8px;letter-spacing:-.15px}
+ .choice .arrow{width:15px}.badge{width:29px;height:29px}.badge .i{width:17px}
+}
+@media(max-width:620px) and (max-height:620px){
+ .date{display:none}.copy{font-size:14px;padding:10px 12px}.copy strong{font-size:15px}
+ .choice{min-height:43px}.stack{gap:7px}.controls{gap:6px}.hero{height:78px}
+ footer{padding-top:8px}.demo{margin-top:3px;min-height:22px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="land" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="fox" viewBox="0 0 60 60">
+  <path fill="#d86336" d="M10 28Q5 12 9 10Q12 8 24 19H36Q48 8 51 10Q55 13 50 28Z"/>
+  <path fill="#773c30" d="M12 25L10 14L21 23M48 25L50 14L39 23"/>
+  <path fill="#ee8844" d="M30 16Q46 15 50 29L54 35L51 36L53 39Q45 50 30 51Q15 50 7 39L9 36L6 35L10 29Q15 16 30 16"/>
+  <path fill="#fff9e8" d="M7 39Q16 28 30 39Q44 28 53 39Q43 51 30 51Q17 51 7 39Z"/>
+  <path fill="none" stroke="#573427" stroke-width="1.8" stroke-linecap="round" d="M16 32q4 5 8 0M36 32q4 5 8 0M30 41v2q-2 3-4 0M30 43q2 3 4 0"/>
+  <path fill="#573427" d="M27 39q0-2 3-2t3 2q-3 6-6 0"/>
+  <g fill="#f3b39c"><ellipse cx="17" cy="39" rx="3.7" ry="1.9"/><ellipse cx="43" cy="39" rx="3.7" ry="1.9"/></g>
+ </symbol>
+ <symbol id="phone" viewBox="0 0 24 24"><path d="M5 3h3l2 5-2.5 2q2.2 4.2 6.5 6.5l2-2.5 5 2v3q0 2-2 2C11 21 3 13 3 5q0-2 2-2Z"/></symbol>
+ <symbol id="calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 10h16M9 15l2 2 4-4"/></symbol>
+ <symbol id="help" viewBox="0 0 24 24"><path d="M20 15.5Q22 12 20 8A9.3 9.3 0 0 0 3 13q.15 2 1.3 3.7L3 21l4.7-1.25a9.5 9.5 0 0 0 12.3-4.25Z"/><path d="M9.6 9a2.45 2.45 0 1 1 3.7 2.3q-1.3.8-1.3 2M12 16h.01"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+ <symbol id="dots" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="4.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19.5" cy="12" r="1.8"/></g></symbol>
+ <symbol id="bars" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+ <symbol id="send" viewBox="0 0 24 24"><path d="M21 3 3 10q-1 .6.2 1.3l7 2.5 2.5 7q.5 1.1 1.3.2zM10.2 13.8 21 3"/></symbol>
+ <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2Q8 5 4 5v6q0 6 8 11 8-5 8-11V5q-5 0-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+ <symbol id="flower" viewBox="-12 -12 24 24">
+  <g fill="#fffced"><ellipse cy="-6" rx="3.1" ry="5.6"/><ellipse cy="6" rx="3.1" ry="5.6"/><ellipse cy="-6" rx="3.1" ry="5.6" transform="rotate(60)"/><ellipse cy="6" rx="3.1" ry="5.6" transform="rotate(60)"/><ellipse cy="-6" rx="3.1" ry="5.6" transform="rotate(120)"/><ellipse cy="6" rx="3.1" ry="5.6" transform="rotate(120)"/></g><circle r="3.4" fill="#ecaf4a"/>
+ </symbol>
+ <g id="branch">
+  <path d="M0 0Q-2-29-24-58" fill="none" stroke="currentColor" stroke-width="2"/>
+  <path d="M-23-54Q-45-64-37-78Q-19-72-23-54M-12-36Q-33-36-38-52Q-20-54-12-36M-15-41Q-5-46-10-66Q-23-57-15-41M-4-17Q-28-30-31-16Q-15-6-4-17M-6-22Q10-24 8-44Q-8-39-6-22" fill="currentColor"/>
+ </g>
+</defs>
+</svg>
+<template id="welcome">
+<svg class="hero" aria-hidden="true" viewBox="0 0 440 142" preserveAspectRatio="xMidYMid slice">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#dbf0e9"/><stop offset="1" stop-color="#fff5d8"/></linearGradient>
+  <linearGradient id="fur" x1="0" x2=".3" y2="1"><stop stop-color="#ffac59"/><stop offset="1" stop-color="#db5c2c"/></linearGradient>
+  <linearGradient id="tail" x1=".8" x2=".15" y2="1"><stop stop-color="#f89538"/><stop offset="1" stop-color="#e36532"/></linearGradient>
+ </defs>
+ <path fill="url(#sky)" d="M0 0H440V142H0Z"/>
+ <circle r="26" cx="105" cy="50" fill="#ffdb8d"/>
+ <path fill="#fffdf3" d="M23 51q1-8 12-8 10-19 26-5 11-2 14 7 11 0 16 6M299 29q4-6 14-6 10-20 27-4 14-4 19 6l12 4"/>
+ <path fill="#c0ddc8" d="M0 60Q59 36 173 85T440 58V145H0"/>
+ <path fill="#a5cebc" d="M0 69Q103 101 238 72T440 52V147H0"/>
+ <path fill="#82b29b" d="M0 66Q66 57 181 98T440 69V149H0"/>
+ <path fill="#649981" d="M0 84Q66 99 133 96T440 91V148H0"/>
+ <path fill="#abc87e" d="M0 115Q93 100 247 113T440 101V145H0"/>
+ <path fill="#80b087" d="M0 111Q35 118 105 122T249 119T440 118V150H0"/>
+ <use href="#branch" transform="translate(63 135) scale(.99 1.14) rotate(-8)" color="#457f68"/>
+ <use href="#branch" transform="translate(76 142) scale(-.97 1) rotate(-2)" color="#729b54"/>
+ <use href="#branch" transform="translate(28 153) scale(.78 .83)" color="#95b961"/>
+ <use href="#branch" transform="translate(390 133) scale(-1.16 1.22)" color="#3a806a"/>
+ <use href="#branch" transform="translate(355 143) scale(.98 .99) rotate(4)" color="#518661"/>
+ <use href="#branch" transform="translate(415 157) scale(-.7 .72)" color="#94bb64"/>
+ <use href="#branch" transform="translate(128 142) scale(.5 .51) rotate(28)" color="#387960"/>
+ <use href="#branch" transform="translate(338 146) scale(-.64 .8)" color="#95bc61"/>
+ <g fill="#f3c256"><circle cx="20" cy="70" r="4"/><circle cx="85" cy="80" r="4"/><circle cx="134" cy="100" r="3"/><circle cx="325" cy="88" r="4"/><circle cx="391" cy="62" r="4"/><circle cx="412" cy="119" r="3"/></g>
+ <ellipse cx="227" cy="127" rx="100" ry="9" fill="#467953" opacity=".52"/>
+ <!-- Sleeping fox, drawn in layers from its back to the tip of its tail. -->
+ <path fill="url(#fur)" d="M179 106C187 40 242 30 277 53C316 79 294 124 241 123L172 118Z"/>
+ <path fill="#cb4b25" d="M203 77Q225 92 212 111L177 122Z"/>
+ <path fill="#fff4d7" d="M175 110Q153 104 155 116T181 122L209 115L195 103"/>
+ <g transform="rotate(-8 181 83)">
+  <path fill="#e67635" d="M152 83Q140 67 146 34Q155 31 175 59L188 60Q204 34 218 35Q223 65 212 84Z"/>
+  <path fill="#77392a" d="M151 62Q147 48 149 40Q160 46 167 60M195 61Q207 44 215 41Q216 55 210 66"/>
+  <path fill="#f5ae84" d="M153 63L153 51L164 63M197 62L211 50L208 65"/>
+  <path fill="url(#fur)" d="M142 87Q146 54 177 54L173 51L185 53L182 49Q212 53 219 84L224 94L220 94L224 98Q218 109 187 115Q154 116 138 97L142 96L137 93Z"/>
+  <path fill="#fff7df" d="M138 97Q158 76 181 98Q205 75 224 98Q207 117 181 118Q151 114 138 97"/>
+  <path fill="none" stroke="#573427" stroke-width="2.6" stroke-linecap="round" d="M154 84q6 7 13 0M194 84q7 7 13 0"/>
+  <path d="M176 98q0-3 5-3t5 3q-5 8-10 0" fill="#493027"/>
+  <path d="M181 101v2q-4 5-7 0M181 103q4 5 7 0" fill="none" stroke="#673829" stroke-width="1.6" stroke-linecap="round"/>
+  <g fill="#efab88"><ellipse cx="155" cy="96" rx="6" ry="3"/><ellipse cx="206" cy="96" rx="6" ry="3"/></g>
+ </g>
+ <path fill="url(#tail)" d="M282 57Q325 94 283 119Q245 144 168 120Q186 109 207 104Q247 92 270 87Q286 82 282 57Z"/>
+ <path fill="#ffefcb" d="M226 99Q214 108 223 122L207 119L216 128Q187 129 163 119L176 117L171 113Q193 104 226 99"/>
+ <path fill="#fff9e6" d="M141 121Q142 108 157 111Q165 112 163 123L157 125H141Z"/>
+ <path fill="#fff9e6" d="M156 125Q158 112 172 114Q182 116 180 126L177 128H156Z"/>
+ <path fill="#fff" opacity=".35" d="M225 55Q242 43 262 52Q246 50 225 55"/>
+ <path fill="#ed8468" d="M185 35C181 30 170 25 176 19Q180 16 185 21Q189 15 194 19C201 25 190 31 185 35Z"/>
+ <g fill="#fffbe4"><path d="M275 23l1.5 5.5L282 30l-5.5 1.5L275 37l-1.5-5.5L268 30l5.5-1.5Z"/><circle cx="125" cy="73" r="2"/><circle cx="307" cy="56" r="2.5"/><circle cx="62" cy="63" r="2.5"/></g>
+ <path fill="#548e6b" d="M0 118Q37 117 79 136Q151 127 202 142H0M440 123Q410 113 357 129Q297 119 248 145H440"/>
+ <g fill="none" stroke="#39775c" stroke-width="2"><path d="M56 133Q55 103 43 89M115 144Q114 124 121 112M383 135Q374 110 379 93M309 141Q314 123 310 113"/></g>
+ <use href="#flower" width="23" height="23" x="30" y="77"/><use href="#flower" width="18" height="18" x="112" y="103"/>
+ <use href="#flower" width="21" height="21" x="366" y="82"/><use href="#flower" width="20" height="20" x="300" y="103"/>
+ <use href="#flower" width="14" height="14" x="335" y="122"/><use href="#flower" width="14" height="14" x="72" y="118"/>
+</svg>
+</template>
+<main id="app">
+ <header>
+  <svg class="avatar" aria-hidden="true"><use href="#fox"/></svg>
+  <div class="brand"><h1>Рядом</h1><div class="sub">Демо · Линия поддержки</div></div>
+  <button class="urgent" data-act="urgent" aria-label="Срочная помощь — 2027" title="Срочная помощь"><svg class="i"><use href="#phone"/></svg>2027</button>
+  <button class="round" data-act="settings" title="Настройки демо" aria-label="Настройки демо"><svg class="i"><use href="#dots"/></svg></button>
+ </header>
+ <section id="feed" role="log" aria-label="Сообщения" aria-live="polite"></section>
+ <footer>
+  <form autocomplete="off">
+   <button type="button" class="menu" data-act="home" aria-label="Меню"><svg class="i"><use href="#bars"/></svg><span>Меню</span></button>
+   <input id="msg" placeholder="Напишите сообщение…" aria-label="Сообщение" maxlength="160" spellcheck="false" autocapitalize="sentences">
+   <button class="send" aria-label="Отправить сообщение"><svg class="i"><use href="#send"/></svg></button>
+  </form>
+  <button class="demo" data-act="settings"><svg class="i"><use href="#shield"/></svg><span id="status">Демо-режим · Данные никуда не отправляются</span></button>
+ </footer>
+</main>
+<dialog id="modal" aria-labelledby="modalName"></dialog>
+<script>
+'use strict';
+const $=q=>document.querySelector(q);
+const feed=$('#feed'), msg=$('#msg'), modal=$('#modal');
+const icon=(name)=>'<svg class="i '+name+'" aria-hidden="true"><use href="#'+name+'"/></svg>';
+const avatar='<svg class="avatar" aria-hidden="true"><use href="#fox"/></svg>';
+const art=$('#welcome').innerHTML;
+const stamp=()=>'<span class="time">'+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</span>';
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function btn(a,label,ico='',tone=''){
+ const badge=ico?'<span class="badge '+tone+'">'+icon(ico)+'</span>':'';
+ return '<button class="choice '+(!ico?'plain ':'')+(tone==='red'?'redtxt':'')+'" data-act="'+a+'">'+badge+'<span>'+label+'</span>'+icon('arrow')+'</button>';
+}
+const primary=(a,t)=>'<button class="choice primary" data-act="'+a+'">'+t+'</button>';
+const link=(a,t,back=false)=>'<button class="text-action" data-act="'+a+'">'+(back?icon('back'):'')+t+'</button>';
+const menuLink=()=>link('home','В главное меню',true);
+const call=()=>btn('urgent','Срочно нужен психолог · 2027','phone','red');
+const book=()=>btn('book','Записаться на консультацию','calendar');
+const faqLink=()=>btn('faq','Частые вопросы','help','blue');
+let page, data={}, editing=false, consent=false, failNext=false;
+function clearChoices(){
+ feed.querySelectorAll('.controls').forEach(el=>el.remove());
+}
+function say(html,actions='',banner='',kind=''){
+ clearChoices();
+ const row=document.createElement('div');
+ row.className='turn';
+ row.innerHTML=avatar+'<div class="stack"><div class="bubble '+kind+'">'+banner+'<div class="copy">'+html.replace(/(<\/p>)?$/,(_,end)=>stamp()+(end||''))+'</div></div>'+(actions?'<div class="controls">'+actions+'</div>':'')+'</div>';
+ feed.append(row);
+ msg.placeholder='Напишите сообщение…';msg.inputMode='text';msg.maxLength=160;
+ scrollLatest();
+}
+function scrollLatest(){
+ requestAnimationFrame(()=>{
+  if(page==='home'){feed.scrollTop=0;return}
+  const last=feed.lastElementChild;
+  if(!last)return;
+  feed.scrollTop=last.offsetHeight>feed.clientHeight-32?
+  feed.scrollTop+last.getBoundingClientRect().top-feed.getBoundingClientRect().top-12:feed.scrollHeight;
+ });
+}
+function own(text){
+ const item=document.createElement('div');item.className='own';item.textContent=text;
+ item.insertAdjacentHTML('beforeend',stamp());feed.append(item);
+}
+function home(){
+ page='home';editing=false;consent=false;data={};msg.value='';
+ feed.innerHTML='<div class="date">Сегодня</div>';
+ say('<strong>Здравствуйте! Я бот «Рядом»</strong><p>Помогу записаться к психологу или найти ответ на вопрос. Сам я консультации не провожу.</p><p class="end">Чем могу помочь?</p>',call()+book()+faqLink(),art);
+}
+const questions=[
+ ['Кому доступна помощь?','Проект рассчитан на мирных жителей в зоне боевых действий и тех, кто оттуда эвакуировался. Подробные условия участия уточнит сотрудник фонда.'],
+ ['Как получить помощь после эвакуации?','Выберите «Записаться на консультацию» и укажите, как и когда с вами безопасно связаться. Рассказывать здесь о пережитом не нужно.'],
+ ['Как проходит консультация?','В заявке можно выбрать разговор по телефону или очную встречу. Сотрудник фонда свяжется с вами, чтобы обсудить детали и время.'],
+ ['Как записаться в центр в Луганске?','Выберите очную консультацию в анкете. При согласовании скажите сотруднику, что хотите обратиться в кризисный центр в Луганске.'],
+ ['Как получить помощь несовершеннолетнему?','Условия для несовершеннолетних нужно уточнить у сотрудника фонда. Не указывайте в чате сведения о ребёнке или его документы.'],
+ ['Кто увидит мои данные?','По сценарию заявку получит сотрудник фонда, который согласует консультацию. До отправки её можно отменить. В демо данные никуда не передаются.']
+];
+function faq(){
+ page='faq';
+ say('<strong>Частые вопросы</strong><p>Выберите тему. Для просмотра ответов анкета не нужна.</p><p class="muted">Демо · Тексты ждут согласования фонда.</p>',
+ questions.map(([q],i)=>btn('q'+i,q)).join('')+btn('contact','Задать вопрос сотруднику')+menuLink());
+}
+function answer(i){
+ page='answer';
+ say('<strong>'+questions[i][0]+'</strong><p>'+questions[i][1]+'</p><p class="muted">Пример ответа для согласования с фондом.</p>',btn('contact','Связаться с сотрудником')+book()+link('faq','Все вопросы',true)+menuLink());
+}
+function contact(){
+ page='contact';
+ say('<strong>Связь с сотрудником</strong><p>В демо нет связи с фондом. Здесь появится контакт сотрудника, когда фонд его подтвердит.</p>',book()+link('faq','Частые вопросы',true)+menuLink());
+}
+function start(){
+ page='intro';data={};consent=false;editing=false;
+ say('<strong>Заявка на консультацию</strong><p>В рабочей версии заявку получит сотрудник фонда «Дерево жизни», чтобы связаться с вами и согласовать консультацию.</p><p>Описывать произошедшее не нужно. Для примера используйте вымышленные данные.</p><p><button class="inline" data-act="rules">Как обрабатываются данные</button></p>',
+ primary('name','Начать заполнение')+link('cancel','Отменить'));
+}
+const fields={name:'Как обращаться',format:'Консультация',channel:'Способ связи',phone:'Телефон',time:'Безопасное время'};
+function sequence(){return Object.keys(fields).filter(f=>f!=='phone'||data.channel==='По телефону')}
+const askText={
+ name:'Как к вам обращаться?',format:'Какой формат консультации вам подходит?',channel:'Как с вами безопасно связаться?',phone:'По какому номеру вам позвонить?',time:'Когда с вами безопасно связаться?'
+};
+function step(f,error=''){
+ page=f;
+ const list=sequence(),idx=list.indexOf(f);
+ const hint={
+ name:'Можно указать только имя или псевдоним. В демо используйте вымышленное имя.',
+ format:'Это пожелание. Детали вы согласуете с сотрудником фонда.',
+ channel:'Для ответа в MAX номер телефона не нужен.',
+ phone:'В демо не указывайте настоящий номер. Можно выбрать пример ниже.',
+ time:'Выберите вариант или напишите удобное время и часовой пояс.'
+ };
+ const options={
+  name:btn('sample','Для примера — Саша'),
+  format:btn('remote','По телефону','phone')+btn('office','Очно','calendar'),
+  channel:btn('max','В MAX')+btn('dial','По телефону'),
+  phone:btn('samplePhone','Использовать тестовый номер'),
+  time:btn('morning','Утром')+btn('day','Днём')+btn('evening','Вечером')
+ };
+ const back=editing?'review':list[idx-1]||'intro';
+ say('<div class="step">'+(editing?'Изменение заявки':'Шаг '+(idx+1))+'</div><strong>'+askText[f]+'</strong><p class="'+(error?'redtxt':'muted')+'">'+(error||hint[f])+'</p>',
+ options[f]+link(back,'Назад',true)+link('cancel','Отменить заявку'));
+ msg.placeholder=({name:'Имя или псевдоним',phone:'Тестовый номер',time:'Удобное время'})[f]||'Выберите ответ…';
+ if(f==='phone'){msg.inputMode='tel';msg.maxLength=22}
+}
+function save(value){
+ const f=page;data[f]=value;consent=false;
+ if(f==='channel'&&value==='В MAX')delete data.phone;
+ const list=sequence(),next=list[list.indexOf(f)+1];
+ if(editing){
+  if(data.channel==='По телефону'&&!data.phone)return step('phone');
+  return review();
+ }
+ if(next)step(next);else review();
+}
+function review(error=false){
+ page='review';editing=false;
+ if(!sequence().every(f=>data[f]))return step(sequence().find(f=>!data[f]));
+ if(error)consent=false;
+ const summary=sequence().map(f=>'<div><dt>'+fields[f]+'</dt><dd>'+safe(data[f])+'</dd></div>').join('');
+ say((error?'<strong class="redtxt">Заявка не отправлена</strong><p>Мы имитировали сбой связи. Повторите отправку или откройте раздел срочной помощи.</p>':'<strong>Проверьте заявку</strong>')+
+ '<dl class="summary">'+summary+'</dl><p class="muted">Это пример. Данные не уйдут в фонд.</p><p><button class="inline" data-act="rules">Правила обработки данных</button></p>',
+ '<label class="agree"><input id="agree" type="checkbox" '+(consent?'checked':'')+'>Подтверждаю согласие на обработку данных в рамках демо</label>'+
+ '<button class="choice primary" data-act="submit" '+(consent?'':'disabled')+'>'+(error?'Повторить отправку':'Отправить заявку')+'</button>'+
+ (error?call():'')+btn('edit','Изменить')+link('cancel','Отменить заявку'));
+}
+function edit(){
+ editing=true;page='edit';
+ say('<strong>Что хотите изменить?</strong>',sequence().map(f=>btn(f,fields[f])).join('')+link('review','Назад к заявке',true)+link('cancel','Отменить заявку'));
+}
+function status(){
+ $('#status').textContent=failNext?'Демо-режим · Следующая отправка со сбоем':'Демо-режим · Данные никуда не отправляются';
+}
+function finish(cancelled){
+ page='end';consent=false;editing=false;data={};
+ feed.replaceChildren();msg.value='';
+ say(cancelled?'<strong>Заявка отменена</strong><p>Анкета очищена. Данные никуда не отправлены.</p>':'<strong>Демо · Заявка принята</strong><p>В рабочей версии сотрудник фонда свяжется с вами выбранным способом, чтобы согласовать консультацию. Время встречи ещё не назначено.</p><p class="muted">Это тест. Заявка не отправлялась, обратного звонка или сообщения не будет.</p>',menuLink());
+}
+function show(title,body,actions){
+ modal.innerHTML='<h2 id="modalName">'+title+'</h2>'+body+'<div class="controls">'+actions+'</div>';
+ if(!modal.open)modal.showModal();
+}
+function urgent(){
+ show('Срочно нужен психолог','<div class="number">'+icon('phone')+'2027</div><p>Короткий номер линии проекта. Анкета не нужна. Не ждите ответа по заявке.</p><p class="muted">Демо · Номер из описания проекта. График и доступность линии должен подтвердить фонд. Звонки отключены.</p>',primary('preview','Позвонить · 2027 (демо)')+link('close','Вернуться в чат',true));
+}
+function settings(){
+ show('О прототипе','<p>«Рядом» — пример чат-бота для фонда «Дерево жизни». Это демонстрация без подключения к MAX или сотрудникам фонда.</p><p>Используйте вымышленные данные. При перезагрузке страницы переписка исчезнет.</p><label class="toggle"><input id="fail" type="checkbox" '+(failNext?'checked':'')+'>Имитировать сбой при следующей отправке</label>',primary('close','Продолжить')+link('reset','Очистить чат и начать заново'));
+}
+function act(a){
+ switch(a){
+  case 'urgent':return urgent();
+  case 'preview':return show('Демонстрация звонка','<p>Звонок не совершён. В рабочей версии здесь предполагается переход к набору номера <b>2027</b>. На телефонах это нужно проверить вместе с фондом.</p>',primary('close','Вернуться в чат'));
+  case 'settings':return settings();
+  case 'rules':return show('Обработка данных','<p>В этом прототипе ответы нужны только для показа анкеты. Они остаются в открытой вкладке и не отправляются в фонд. Чтобы очистить чат, выберите «Меню» и отмените заявку или обновите страницу.</p><p>В рабочей версии планируется передавать имя, формат консультации, способ и безопасное время связи, а при выборе звонка — телефон.</p><p class="muted">До запуска фонд предоставит официальные правила обработки данных и текст согласия.</p>',primary('close','Понятно'));
+  case 'close':return modal.close();
+  case 'reset':modal.close();failNext=false;status();return home();
+  case 'home':
+   if(isForm())return show('Вернуться в меню?','<p>Заполнение прервётся, а ответы будут удалены.</p>',primary('close','Продолжить заполнение')+link('discard','Отменить заявку и выйти'));
+   return home();
+  case 'discard':modal.close();return home();
+  case 'cancel':return finish(true);
+  case 'submit':
+   if(page!=='review'||!consent)return;
+   if(failNext){failNext=false;status();return review(true)}
+   return finish(false);
+  case 'edit':return edit();
+  case 'review':return review();
+  case 'intro':return start();
+  case 'book':own('Записаться на консультацию');return start();
+  case 'faq':own('Частые вопросы');return faq();
+  case 'contact':own('Связаться с сотрудником');return contact();
+ }
+ if(/^q[0-5]$/.test(a)){const i=Number(a.slice(1));own(questions[i][0]);return answer(i)}
+ if(Object.hasOwn(fields,a))return step(a);
+ const values={remote:'По телефону',office:'Очно',max:'В MAX',dial:'По телефону',morning:'Утром',day:'Днём',evening:'Вечером',sample:'Саша',samplePhone:'+7 (000) 000-00-00'};
+ if(Object.hasOwn(values,a)){own(values[a]);save(values[a])}
+}
+function isForm(){return Object.hasOwn(fields,page)||['intro','review','edit'].includes(page)}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button[data-act]');
+ if(!b)return;
+ const a=b.dataset.act;
+ if(!['urgent','rules','settings','home','preview','close'].includes(a))msg.value='';
+ act(a);
+});
+document.addEventListener('change',ev=>{
+ if(ev.target.id==='agree'){consent=ev.target.checked;feed.querySelector('[data-act=submit]').disabled=!consent}
+ if(ev.target.id==='fail'){failNext=ev.target.checked;status()}
+});
+$('form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const s=msg.value.trim(),t=s.toLowerCase().replaceAll('ё','е');
+ if(!s){msg.focus();return}
+ msg.value='';
+ if(/сроч|экстрен|^помощь[!. ]*$|нуж(на|ен) (мне )?(помощ|психолог)|помощь сейчас|помогите|помоги( |$|!)|мне плохо|страшно|опасност|не хочу жить|суицид|покончить с собой|2027|позвонить психологу/.test(t))return urgent();
+ if(/^\/?(меню|главное меню|старт|start|сначала)$/.test(t))return act('home');
+ if(isForm()&&/^отмен/.test(t))return act('cancel');
+ if(Object.hasOwn(fields,page)){
+  if(page==='name'&&(!/^[\p{L} .’'\-]{1,40}$/u.test(s)||!/[\p{L}]/u.test(s)))return step(page,'Введите имя или псевдоним до 40 букв, например Саша.');
+  if(page==='phone'&&(!/^\+?[\d\s()\-]+$/.test(s)||!/^\d{10,15}$/.test(s.replace(/\D/g,''))))return step(page,'Нужно от 10 до 15 цифр. Можно выбрать тестовый номер ниже.');
+  if(page==='time'&&s.length>70)return step(page,'Укажите время короче, до 70 символов.');
+  if(page==='format'||page==='channel'){
+   if(/телефон|звон/.test(t))return act(page==='format'?'remote':'dial');
+   if(page==='format'&&/очно|лично/.test(t))return act('office');
+   if(page==='channel'&&/макс|max/.test(t))return act('max');
+   return step(page,'Выберите один из вариантов ниже.');
+  }
+  own(s);return save(s);
+ }
+ if(isForm()){
+  if(page==='review'&&/измен/.test(t))return edit();
+  return show('Выберите действие','<p>Продолжайте с помощью кнопок под последним сообщением. Отправка возможна только после проверки анкеты и согласия.</p>',primary('close','Вернуться к заявке'));
+ }
+ if(/запи[сш]|анкет|заявк/.test(t))return act('book');
+ if(/частые|вопросы|^faq/.test(t))return act('faq');
+ const topics=[/кому|кто может/,/эваку/,/консультац|формат/,/луганск|центр/,/несовершеннолет|ребен|детям|подрост/,/конфиденц|данн/];
+ const i=topics.findIndex(re=>re.test(t));
+ if(i>=0){own(s);return answer(i)}
+ if(/сотрудник|специалист/.test(t))return act('contact');
+ own(s);page='answer';
+ say('<strong>Я могу помочь с записью и частыми вопросами.</strong><p>Если нужного ответа нет, можно обратиться к сотруднику фонда. В демо связь с ним отключена.</p>',btn('contact','Связаться с сотрудником')+faqLink()+book()+menuLink());
+});
+home();
+</script>
+<script>
+// An offline landscape, scaled to the window. Keep the centre clear for the chat.
+function drawLandscape(){
+ const c=document.getElementById('land');
+ const w=innerWidth,h=innerHeight;
+ if(w<=620)return;
+ const scale=Math.min(1.6,devicePixelRatio||1,2400/w,1700/h);
+ c.width=w*scale;c.height=h*scale;
+ const ctx=c.getContext('2d',{alpha:false});
+ ctx.scale(scale,scale);
+ let seed=3411;
+ const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ function gradient(a,b,colors){
+  const g=ctx.createLinearGradient(0,a*h,0,b*h);
+  colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g;
+ }
+ function oval(x,y,rx,ry,col,angle=0){
+  ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y,rx,ry,angle,0,Math.PI*2);ctx.fill();
+ }
+ function shape(color,points){
+  ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(...points[0]);points.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.fill();
+ }
+ function stroke(color,width,points){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(...points[0]);points.slice(1).forEach(p=>ctx.quadraticCurveTo(...p));ctx.stroke();
+ }
+ const unit=Math.min(w/1440,h/900);
+ ctx.fillStyle=gradient(0,.62,['#cbe6e6','#ecf2e7','#fff2d6']);ctx.fillRect(0,0,w,h);
+ const sunX=Math.min(w*.156,(w-520)/4),sunY=.295*h;
+ const glow=ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,h*.43);
+ glow.addColorStop(0,'#ffe8bcd9');glow.addColorStop(1,'#fffae100');
+ ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+ oval(sunX,sunY,57*unit,57*unit,'#ffdc97');
+ function cloud(x,y,s){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#fffcf0ac';
+  ctx.beginPath();ctx.moveTo(-145,0);ctx.bezierCurveTo(-120,-7,-118,-16,-80,-16);
+  ctx.bezierCurveTo(-69,-45,-38,-47,-21,-38);ctx.bezierCurveTo(8,-100,84,-68,89,-28);
+  ctx.bezierCurveTo(135,-30,136,-11,156,-10);ctx.lineTo(224,-1);ctx.closePath();ctx.fill();ctx.restore();
+ }
+ cloud(w*.005,h*.257,unit*1.04);cloud(w*.265,h*.177,unit*.62);
+ cloud(w*.973,h*.175,unit*1.02);cloud(w*.805,h*.33,unit*.56);
+ function bird(x,y,s,a){
+  ctx.save();ctx.translate(x*w,y*h);ctx.rotate(a);ctx.scale(s*unit,s*unit);
+  ctx.lineCap='round';stroke('#537b76',2.4,[[-16,-5],[-5,-6,0,2],[5,-7,16,-7]]);ctx.restore();
+ }
+ bird(.873,.25,1.08,-.14);bird(.91,.28,.76,.14);bird(.84,.295,.67,.23);
+ function ridge(fn,col,jitter=.5){
+  const points=[[0,h]];
+  for(let x=0;x<w+4;x+=3)points.push([x,fn(x/w)*h+r()*jitter]);
+  shape(col,points.concat([[w,h]]));
+ }
+ ridge(x=>.423+.042*Math.sin(x*21-2)+.012*Math.cos(x*41)+.016*Math.sin(x*8-2),gradient(.35,.55,['#c2dcd4','#e0e9d8']));
+ ridge(x=>.473+.06*Math.sin(x*15-2)+.008*Math.cos(x*35-2),gradient(.4,.6,['#accfc4','#e0e9d3']));
+ function pine(x,y,height,col){
+  const spread=height*(.135+r()*.082);
+  const pts=[[x,y-height]];
+  for(const sign of [-1,1]){
+   const half=[];
+   for(let j=1;j<=7;j++){
+    const t=j/7,dx=spread*t*sign,yy=y-height+height*t*.9;
+    half.push([x+dx*(.79+.29*r()),yy],[x+dx*.42,yy-height*.019]);
+   }
+   if(sign===-1)pts.push(...half,[x-height*.02,y],[x+height*.02,y]);
+   else pts.push(...half.reverse());
+  }
+  shape(col,pts);
+  if(height>h*.1){
+   ctx.fillStyle=col;ctx.fillRect(x-height*.017,y-.15*height,height*.034,height*.18);
+  }
+ }
+ function woods(fn,count,size,col){
+  ridge(fn,col);
+  for(let i=0;i<count;i++){
+   const x=r();pine(x*w,fn(x)*h+size*.12,size*(.21+r()*.8),col);
+  }
+ }
+ woods(x=>.553+.065*Math.sin(16*x-1.6),820,h*.04,gradient(.44,.62,['#8bb9af','#c8dcd0']));
+ woods(x=>.585+.032*Math.sin(25*x-2),740,h*.061,gradient(.49,.62,['#81ada3','#adccc0']));
+ const hill=x=>.632+.09*Math.sin(x*11-1.55)+.008*Math.sin(x*30);
+ woods(hill,460,h*.065,gradient(.49,.71,['#74a496','#95b8a1']));
+ // Cut out the shoreline along the lake.
+ function shore(side,edge){
+  ctx.save();if(side){ctx.translate(w,0);ctx.scale(-1,1)}
+  const fn=x=>.618-.081*Math.cos(x*14)+.008*Math.sin(35*x);
+  const pts=[[0,.71*h]];
+  for(let x=0;x<edge*w;x++)pts.push([x,fn(x/w)*h]);
+  const ey=fn(edge)*h;
+  pts.push([edge*w,ey],[edge*w*.92,ey+4],[0,ey+6]);
+  const col=gradient(.4,.7,['#7aa69c','#83ae98']);shape(col,pts);
+  for(let i=0;i<130;i++){
+   const x=r()*edge;pine(x*w,fn(x)*h+4,(1-x/edge)*h*(.04+r()*.12),col);
+  }
+  ctx.restore();
+ }
+ ctx.fillStyle=gradient(.605,1,['#daece2','#98cbc0','#76aea7']);
+ ctx.fillRect(0,.605*h,w,h*.395);
+ for(let i=0;i<460;i++){
+  const x=r()*w, y=(.606+r()*.26)*h;
+  oval(x,y,(2+r()*38)*unit,.35+r()*1.04,Math.abs(sunX-x)<100*r()+20?'#fff7d6de':'#fbfff84f');
+ }
+ shore(false,.172);shore(true,.22);
+ ridge(x=>.752+.09*Math.sin(11*x-.7)+.018*Math.cos(23*x),gradient(.69,.94,['#91b69a','#64a18b']));
+ ridge(x=>.855+.12*Math.sin(x*10-1.45),gradient(.73,1,['#729f86','#518d7d']));
+ for(let side=0;side<2;side++){
+  ctx.save();if(side){ctx.translate(w,0);ctx.scale(-1,1)}
+  for(const [x,y,a] of [[.055,.827,.26],[.134,.918,.215],[.018,.886,.39],[.106,.905,.32],[.175,.954,.17]]){
+   pine(x*w,y*h,a*h*(side?1.13:.92),side?'#477e72':'#528b7b');
+  }
+  ctx.restore();
+ }
+ ridge(x=>.94-.068*Math.cos(x*12.566)+.035*Math.sin(x*26),gradient(.8,1,['#427668','#316d61']));
+ function sprig(x,y,length,tilt,color){
+  ctx.save();ctx.translate(x,y);ctx.rotate(tilt);ctx.scale(length/100,length/100);
+  stroke(color,2,[[0,0],[0,-50,13,-95]]);
+  for(let j=0;j<4;j++){
+   const u=19+j*19,dx=.0014*u*u;
+   oval(dx-9,-u,7,17,color,-.65);oval(dx+12,-u-3,7,19,color,.84);
+  }
+  oval(14,-94,6,16,color,.15);ctx.restore();
+ }
+ for(let side=0;side<2;side++){
+  ctx.save();if(side){ctx.translate(w,0);ctx.scale(-1,1)}
+  for(let i=0;i<32;i++){
+   const x=r()*.33, length=h*(.055+.16*r())*(1-x*2.7);
+   sprig(x*w,h+4,length,r()*1.5-.9,['#316d61','#679d78','#508970','#2d665d','#79a57b'][i%5]);
+  }
+  for(let i=0;i<32;i++){
+   const u=r()*.32,x=u*w,y=h-(.012+r()*.14)*(1-u*2.8)*h,b=(3+r()*6)*unit;
+   stroke('#85a774',1.6,[[x+9,h],[x,y+20,x,y]]);
+   if(i%3===0)for(let k=0;k<6;k++){
+    const a=k*Math.PI/3;oval(x+b*.75*Math.sin(a),y+b*.75*Math.cos(a),b*.43,b*.8,'#fff6dc',-a);
+   }
+   oval(x,y,b*.57,b*.57,i%4?'#efbc65':'#f6d590');
+  }
+  ctx.restore();
+ }
+ const pixels=ctx.getImageData(0,0,c.width,c.height),p=pixels.data;
+ for(let i=0;i<p.length;i+=4){const d=(r()+r()-1)*8;p[i]+=d;p[i+1]+=d;p[i+2]+=d}
+ ctx.putImageData(pixels,0,0);
+}
+drawLandscape();
+let resizeTimer;
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(drawLandscape,140)});
+</script>
+</body>
+</html>
