@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Демо чат-бота «Рядом». Попробуйте запись на консультацию с вымышленными данными. Заявки и звонки отключены.">
+<meta name="description" content="Прототип «Рядом». Оставьте тестовую заявку и обработайте её в режиме сотрудника. Данные не отправляются в фонд.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#eef5f1">
@@ -148,6 +148,197 @@ dialog .controls{margin-top:18px}
  .choice{min-height:43px}.stack{gap:7px}.controls{gap:6px}.hero{height:78px}
  footer{padding-top:8px}.demo{margin-top:3px;min-height:22px}
 }
+/* Shared demo navigation */
+[hidden]{display:none!important}
+body{display:flex;flex-direction:column;justify-content:center;gap:14px}
+#roles{display:flex;align-items:center;gap:3px;padding:5px;border:1px solid #ffffffbd;background:#fcfffded;box-shadow:0 6px 26px #1e514829;border-radius:28px;flex:none}
+#roles button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:0 19px;font-size:15px;font-weight:600;color:#42675e;border-radius:23px}
+#roles button:hover{background:#e2efe9}
+#roles button[aria-pressed=true]{color:white;background:#236c5d;box-shadow:0 2px 6px #16544b21}
+#roles .i{width:18px;height:18px}
+.counter:not(:empty){border-radius:20px;min-width:19px;padding:1px 5px;background:#bb4b35;color:white;font-size:12px}
+#app,#desk{height:min(805px,calc(100dvh - 100px));flex:none}
+#desk{display:flex;flex-direction:column;overflow:hidden;width:min(1060px,96vw);background:white;box-shadow:0 24px 80px #173a3740,0 4px 18px #33574d14;border-radius:28px}
+#desk header{padding:16px 25px;border:0}
+#desk header .avatar{width:44px;height:44px}
+#desk h1{font-size:21px}
+.private{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:13px}
+.private .i{width:17px}
+#stats{display:flex;align-items:stretch;gap:8px;flex:none;padding:0 25px 16px;border-bottom:1px solid var(--line)}
+.metric{flex:1;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:12px 16px;background:#f4f7f5;border-radius:14px;color:#516960;font-size:14px;font-weight:550;border:1px solid transparent}
+.metric b{font-size:21px;color:var(--ink);letter-spacing:-.4px;line-height:1.2}
+.metric:hover{border-color:#b1cec2}
+.metric[aria-pressed=true]{color:#145e50;border-color:#76b3a1;background:#e4f3ec}
+.metric[aria-pressed=true] b{color:#145e50}
+.metric span,.tag{display:inline-flex;align-items:center;gap:7px}
+.new{--tone:#a45718;--bg:#fff0d9;--dot:#e29a42}
+.work{--tone:#415fa6;--bg:#e9efff;--dot:#7397e1}
+.done{--tone:#247158;--bg:#e0f2e7;--dot:#56a682}
+.cancelled{--tone:#6b6b75;--bg:#f0f0f3;--dot:#a4a8af}
+.metric:not(.all) span:before,.tag:before{content:"";width:7px;height:7px;background:var(--dot);border-radius:50%;flex:none}
+.tag{color:var(--tone);background:var(--bg);font-size:12px;font-weight:600;padding:4px 10px;border-radius:15px;white-space:nowrap;line-height:1.3}
+.workspace{display:grid;grid-template-columns:34% minmax(0,1fr);flex:1;min-height:0}
+.queue,#detail,.dialogue{display:flex;flex-direction:column;min-width:0;min-height:0}
+.queue{border-right:1px solid var(--line)}
+.queue-top{padding:19px 21px 12px}
+.queue-top h2{margin-bottom:13px;font-size:20px}
+.queue-top label{display:flex;gap:9px;align-items:center;background:#f3f6f5;padding:0 13px;border-radius:12px;color:var(--dim)}
+.queue-top label:focus-within{box-shadow:0 0 0 2px #77ad9d}
+.queue-top .i{width:18px}
+#search{height:39px;background:none;border:0;box-shadow:none;padding:0;color:var(--ink);font-size:15px}
+#list{flex:1;overflow:auto;scrollbar-width:thin;padding:0 10px 12px}
+.ticket{width:100%;text-align:left;display:flex;align-items:flex-start;gap:12px;padding:15px 12px;margin-bottom:3px;border-radius:15px;border:1px solid transparent}
+.ticket:hover{background:#f6f8f6}
+.ticket[aria-current=true]{border-color:#b4d7cb;background:#ecf7f2}
+.monogram{width:41px;height:41px;border-radius:50%;display:grid;place-items:center;flex:none;background:#d3eae4;color:#226754;font-size:17px;font-weight:600}
+.tone1{background:#ffe5cf;color:#9a522a}.tone2{background:#e6e9fb;color:#485e99}.tone3{background:#ede2f3;color:#7a5388}.tone4{background:#f9edc9;color:#866121}
+.ticket-body,.identity{flex:1;min-width:0}
+.ticket-name,.ticket-foot,.person,.ticket-sub{display:flex;gap:8px;align-items:center}
+.ticket-name b{font-size:16px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket-name time,.ticket-foot small,.person small{color:#627970;font-size:12px}
+.ticket-sub{font-size:13px;color:#4f6c64;line-height:1.4;margin:3px 0 9px}
+.ticket-foot small{margin-left:auto}
+.unread{background:#21876c;height:9px;width:9px;border-radius:50%}
+#detail{background:#f3f7f5;overflow:auto}
+.person{padding:22px 24px 17px;gap:12px}
+.identity h2{font-size:21px;margin:0 0 4px;overflow-wrap:anywhere;letter-spacing:-.4px}
+.identity small{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.person .monogram{width:48px;height:48px;font-size:21px}
+.action{display:inline-flex;gap:7px;align-items:center;justify-content:center;padding:11px 16px;border-radius:12px;background:var(--teal);color:white;font-size:14px;font-weight:600;min-height:42px}
+.action:hover{background:#165f50}
+.action .i{width:17px;height:17px}
+.action.outline{color:var(--teal);background:white;border:1px solid #bed7d0}
+.action.outline:hover{background:#e4f4ed}
+.facts{border:1px solid #deebe5;border-radius:16px;padding:16px 19px;display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:12px;margin:0 24px 18px;background:white}
+.facts dt{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:13px;margin-bottom:5px}
+.facts dt .i{width:16px;height:16px;color:#397e6b}
+.facts dd{font-size:15px;font-weight:550;margin:0;overflow-wrap:anywhere}
+.facts .tel{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
+.dialogue{flex:1;min-height:216px}
+.thread{padding:0 24px 16px;display:flex;flex-direction:column;gap:12px;flex:1;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.history-note{align-self:center;color:#5a726a;font-size:13px;text-align:center;padding:4px 8px;overflow-wrap:anywhere}
+.letter{background:white;border:1px solid var(--line);padding:12px 15px;max-width:85%;border-radius:17px 17px 17px 4px;overflow-wrap:anywhere;align-self:flex-start;white-space:pre-wrap;font-size:15px}
+.letter.me{background:#d9efe5;align-self:flex-end;border-radius:17px 17px 4px 17px}
+.letter small{display:block;color:#567169;margin-bottom:4px;font-size:12px}
+.staff-compose{border-top:1px solid #dfeae5;padding:13px 22px 17px;background:white}
+.staff-compose small{display:block;color:#627970;margin:0 0 9px;font-size:13px;overflow-wrap:anywhere}
+.staff-compose form{align-items:flex-end}
+.staff-compose textarea{min-width:0;flex:1;font:inherit;line-height:1.35;resize:vertical;min-height:46px;max-height:110px;padding:11px 14px;border:1px solid var(--line);border-radius:17px;background:#f5f8f6;color:var(--ink)}
+.staff-compose textarea:focus{outline:2px solid #74ab9b}
+.staff-compose .send:disabled{background:#adc8bf}
+.staff-compose svg.send{width:21px;height:21px;background:none}
+.staff-compose textarea{resize:none;field-sizing:content}
+.waiting{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;max-width:380px;margin:auto;padding:12px 0 24px}
+.waiting svg.envelope{width:176px;height:105px}
+.waiting b{font-size:19px;letter-spacing:-.3px}
+.waiting p{font-size:14px;color:#516c63}
+.waiting .action{margin-top:5px;padding-inline:23px}
+.thread.start{justify-content:safe center}
+.thread.start .waiting{margin-block:0}
+.thread.start .history-note{font-size:12px}
+.staff-compose:empty{display:none}
+@media(max-height:730px){.waiting svg.envelope{height:70px}.waiting{gap:7px;padding:0 0 5px}}
+@media(max-height:660px){.waiting svg.envelope{display:none}}
+.quiet{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:14px;color:#4c6a60}
+.quiet .action{flex:none}
+.empty{margin:auto;padding:30px;text-align:center;color:#647970;font-size:15px}
+.empty .text-action{margin:auto}
+.back-list{display:none}
+.request-link{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;width:100%;padding:14px 16px;background:#fff;border:1px solid #cfe3da;border-radius:15px}
+.request-link:hover{background:#edf9f2}
+.request-link b{margin-right:auto;font-size:15px}
+.request-link .i{width:17px}
+.request-link small{width:100%;text-align:left;color:#536f64;overflow-wrap:anywhere}
+.thread-title{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.thread-title .time{display:none}
+.thread-title strong{font-size:17px}
+#feed .letter{max-width:82%}
+.cancel-link{color:var(--coral)}
+.dialogue-log{display:flex;flex-direction:column;gap:12px}
+.ticket-tools{padding-left:44px;max-width:482px;gap:2px}
+@media(max-width:620px){.ticket-tools{padding:0;width:97%}}
+@media(min-width:621px) and (max-height:810px){
+ body{gap:9px}#roles{padding:4px}#roles button{min-height:35px}
+ #app,#desk{height:calc(100dvh - 73px)}
+ #feed{padding-block:11px;gap:9px}#feed>.date{display:none}
+ .hero{height:120px}header{padding-block:10px}
+ #desk header{padding:10px 20px}
+ #stats{padding:0 20px 11px}.metric{padding:9px 13px}
+ .person{padding-block:15px}
+ .facts{margin-bottom:10px;padding-block:12px}
+}
+@media(max-width:970px){
+ .workspace{grid-template-columns:36% minmax(0,1fr)}
+ .metric{padding:9px 11px;font-size:13px;gap:5px}
+ #stats{padding-inline:15px}
+ .person{padding-inline:17px}.person .monogram{display:none}
+ .facts{margin-inline:16px;padding-inline:12px;gap:8px}
+ .facts dt{font-size:12px}.facts dd{font-size:14px}
+ .ticket{padding:12px 8px;gap:8px}
+ .ticket .monogram{width:33px;height:33px;font-size:15px}
+ .ticket-foot{gap:4px;flex-wrap:wrap}
+ .queue-top{padding-inline:16px}
+}
+@media(max-width:800px){
+ .workspace{display:flex;flex-direction:column}
+ .queue,#detail{flex:1}
+ .queue{border-right:0}
+ #desk:not(.opened) #detail,#desk.opened .queue,#desk.opened #stats{display:none}
+ #desk.opened header{border-bottom:1px solid var(--line)}
+ .back-list{display:flex;align-self:flex-start;gap:7px;align-items:center;margin:10px 16px 0;color:var(--teal);font-size:14px;font-weight:600;min-height:33px}
+ .back-list .i{width:17px}
+ .person{padding:9px 16px 15px}
+ .identity h2{font-size:19px}
+ #stats{gap:5px;padding:0 13px 11px;flex-wrap:wrap}
+ .metric{flex:1 1 auto;padding:8px 10px;border-radius:10px}
+ .metric b{font-size:16px}.metric span{gap:5px}
+ .ticket{padding:14px;gap:13px}.ticket .monogram{width:41px;height:41px;font-size:17px}
+ .ticket[aria-current=true]{background:white;border-color:transparent}
+ .queue-top{display:flex;align-items:center;gap:12px;padding-block:12px}
+ .queue-top label{flex:1;min-width:0}
+ .queue-top h2{font-size:18px;margin:0}
+ .private{display:none}
+}
+@media(max-width:620px){
+ body{background:white;gap:0;justify-content:flex-start;padding-top:env(safe-area-inset-top)}
+ #roles{border-radius:16px;box-shadow:none;margin:8px auto 2px;padding:4px;background:#ecf3f0;width:calc(100% - 24px);border:0}
+ #roles button{flex:1;gap:6px;font-size:14px;padding:0 3px;border-radius:12px;min-height:36px}
+ #app,#desk{width:100%;height:auto;flex:1;min-height:0;border-radius:0;box-shadow:none}
+ header,#desk header{padding:10px 15px}
+ #desk header .avatar{width:40px;height:40px}#desk header h1{font-size:19px}
+ .facts{grid-template-columns:1fr 1fr;margin:0 14px 10px;padding:12px;gap:10px}
+ .facts div:nth-child(3){grid-column:1/-1;display:flex;align-items:baseline;gap:8px}
+ .facts dt{margin-bottom:2px}
+ .facts div:nth-child(3) dt{margin:0;flex:none}
+ .person .action{padding:9px 11px;font-size:13px}
+ .thread{padding:4px 15px 14px}
+ .staff-compose{padding:12px 13px calc(13px + env(safe-area-inset-bottom))}
+ .dialogue{min-height:246px}
+ .quiet{align-items:flex-start;flex-direction:column}
+ #feed .request-link{padding:12px}
+}
+@media(max-width:375px){
+ #roles button{font-size:13px}#roles .i{display:none}
+ #app header .sub{font-size:10px}
+ .person{flex-wrap:wrap}.identity{min-width:140px}
+ .person .action .i{display:none}.identity small{gap:5px}
+ .ticket{padding:10px 8px}
+}
+@media(max-height:700px){#feed>.date{display:none}.hero{height:100px}}
+@media(max-width:620px) and (max-height:660px){.hero{height:76px}#feed{padding-block:7px}header{padding-block:7px}}
+@media(max-height:700px) and (max-width:800px){
+ .dialogue{min-height:180px}.thread{gap:6px;padding-block:0 6px}
+ .person{padding-block:4px 8px}.person .action{min-height:36px;padding:7px 10px}
+ .back-list{margin-top:3px;min-height:32px}
+ .facts{padding:9px 11px;gap:6px;margin-bottom:6px}
+ .staff-compose{padding-block:8px calc(8px + env(safe-area-inset-bottom))}
+ .staff-compose small{font-size:12px;margin-bottom:5px}
+ .history-note{font-size:12px;padding:2px 6px}
+}
+@media(max-height:590px) and (max-width:360px){
+ #app header .avatar{width:34px;height:34px}
+ #app header{padding:5px 12px}.hero{height:73px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -155,6 +346,11 @@ dialog .controls{margin-top:18px}
 <canvas id="land" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
+ <symbol id="personIcon" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></symbol>
+ <symbol id="deskIcon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M8 6V3h8v3M3 11q9 5 18 0M12 12v3"/></symbol>
+ <symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+ <symbol id="clockIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="checkIcon" viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></symbol>
  <symbol id="fox" viewBox="0 0 60 60">
   <path fill="#d86336" d="M10 28Q5 12 9 10Q12 8 24 19H36Q48 8 51 10Q55 13 50 28Z"/>
   <path fill="#773c30" d="M12 25L10 14L21 23M48 25L50 14L39 23"/>
@@ -237,6 +433,26 @@ dialog .controls{margin-top:18px}
  <use href="#flower" width="14" height="14" x="335" y="122"/><use href="#flower" width="14" height="14" x="72" y="118"/>
 </svg>
 </template>
+<template id="letterArt">
+ <svg class="envelope" aria-hidden="true" viewBox="0 0 200 116">
+  <ellipse cx="100" cy="104" rx="80" ry="7" fill="#dbece4"/>
+  <use href="#branch" transform="translate(60 101) scale(.8 .78) rotate(-17)" color="#88b39a"/>
+  <use href="#branch" transform="translate(143 103) scale(-.84 .97) rotate(-8)" color="#679d86"/>
+  <path d="M47 54L93 20Q100 15 107 20L153 54V95H47Z" fill="#367d6b"/>
+  <rect x="60" y="12" width="80" height="82" rx="9" fill="#fffdf7" stroke="#d3e6dc"/>
+  <use href="#fox" x="68" y="9" width="64" height="64"/>
+  <path fill="#79b8a1" d="M47 54L100 82L153 54V97Q153 104 146 104H54Q47 104 47 97Z"/>
+  <path fill="#50a18c" d="M48 101L93 72Q100 68 107 72L152 101Q149 105 145 105H55Q50 105 48 101"/>
+  <path fill="#ffebce" d="M100 95C75 77 98 76 100 83C104 75 124 78 100 95Z"/>
+  <use href="#flower" x="18" y="73" width="20" height="20"/>
+  <use href="#flower" x="160" y="71" width="22" height="22"/>
+  <g fill="#edb85a"><circle cx="41" cy="24" r="3"/><circle cx="187" cy="62" r="3"/><path d="M153 9l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/></g>
+ </svg>
+</template>
+<nav id="roles" aria-label="Режим демонстрации">
+ <button aria-pressed="true" aria-controls="app" id="asUser"><svg class="i" aria-hidden="true"><use href="#personIcon"/></svg>Пользователь<span class="counter"></span></button>
+ <button aria-pressed="false" aria-controls="desk" id="asStaff"><svg class="i" aria-hidden="true"><use href="#deskIcon"/></svg>Сотрудник<span class="counter"></span></button>
+</nav>
 <main id="app">
  <header>
   <svg class="avatar" aria-hidden="true"><use href="#fox"/></svg>
@@ -253,6 +469,25 @@ dialog .controls{margin-top:18px}
   </form>
   <button class="demo" data-act="settings"><svg class="i"><use href="#shield"/></svg><span id="status">Демо-режим · Данные никуда не отправляются</span></button>
  </footer>
+</main>
+<main id="desk" hidden>
+ <header>
+  <svg class="avatar" aria-hidden="true"><use href="#fox"/></svg>
+  <div class="brand"><h1>Рядом</h1><div class="sub">Демо · Панель сотрудника</div></div>
+  <div class="private"><svg class="i" aria-hidden="true"><use href="#shield"/></svg>Заявки только в этой вкладке</div>
+  <button class="round" data-act="settings" title="Настройки демо" aria-label="Настройки демо"><svg class="i"><use href="#dots"/></svg></button>
+ </header>
+ <nav id="stats" aria-label="Заявки по статусам"></nav>
+ <div class="workspace">
+  <section class="queue" aria-label="Список заявок">
+   <div class="queue-top">
+    <h2>Заявки</h2>
+    <label><svg class="i" aria-hidden="true"><use href="#searchIcon"/></svg><input id="search" type="search" autocomplete="off" placeholder="Имя или номер" aria-label="Поиск по имени или номеру заявки"></label>
+   </div>
+   <div id="list"></div>
+  </section>
+  <section id="detail" aria-label="Карточка заявки"></section>
+ </div>
 </main>
 <dialog id="modal" aria-labelledby="modalName"></dialog>
 <script>
@@ -303,7 +538,7 @@ function own(text){
 function home(){
  page='home';editing=false;consent=false;data={};msg.value='';
  feed.innerHTML='<div class="date">Сегодня</div>';
- say('<strong>Здравствуйте! Я бот «Рядом»</strong><p>Помогу записаться к психологу или найти ответ на вопрос. Сам я консультации не провожу.</p><p class="end">Чем могу помочь?</p>',call()+book()+faqLink(),art);
+ say('<strong>Здравствуйте! Я бот «Рядом»</strong><p>Помогу записаться к психологу или найти ответ на вопрос. Сам я консультации не провожу.</p><p class="end">Чем могу помочь?</p>',call()+book()+faqLink()+myLinks(),art);
 }
 const questions=[
  ['Кому доступна помощь?','Проект рассчитан на мирных жителей в зоне боевых действий и тех, кто оттуда эвакуировался. Подробные условия участия уточнит сотрудник фонда.'],
@@ -353,7 +588,7 @@ function step(f,error=''){
   phone:btn('samplePhone','Использовать тестовый номер'),
   time:btn('morning','Утром')+btn('day','Днём')+btn('evening','Вечером')
  };
- const back=editing?'review':list[idx-1]||'intro';
+ const back=editing?(f==='phone'&&!data.phone?'undoDial':'review'):list[idx-1]||'intro';
  say('<div class="step">'+(editing?'Изменение заявки':'Шаг '+(idx+1))+'</div><strong>'+askText[f]+'</strong><p class="'+(error?'redtxt':'muted')+'">'+(error||hint[f])+'</p>',
  options[f]+link(back,'Назад',true)+link('cancel','Отменить заявку'));
  msg.placeholder=({name:'Имя или псевдоним',phone:'Тестовый номер',time:'Удобное время'})[f]||'Выберите ответ…';
@@ -388,9 +623,10 @@ function status(){
  $('#status').textContent=failNext?'Демо-режим · Следующая отправка со сбоем':'Демо-режим · Данные никуда не отправляются';
 }
 function finish(cancelled){
+ if(!cancelled)return createRequest();
  page='end';consent=false;editing=false;data={};
  feed.replaceChildren();msg.value='';
- say(cancelled?'<strong>Заявка отменена</strong><p>Анкета очищена. Данные никуда не отправлены.</p>':'<strong>Демо · Заявка принята</strong><p>В рабочей версии сотрудник фонда свяжется с вами выбранным способом, чтобы согласовать консультацию. Время встречи ещё не назначено.</p><p class="muted">Это тест. Заявка не отправлялась, обратного звонка или сообщения не будет.</p>',menuLink());
+ say('<strong>Заявка отменена</strong><p>Анкета очищена. Данные никуда не отправлены.</p>',menuLink());
 }
 function show(title,body,actions){
  modal.innerHTML='<h2 id="modalName">'+title+'</h2>'+body+'<div class="controls">'+actions+'</div>';
@@ -400,16 +636,27 @@ function urgent(){
  show('Срочно нужен психолог','<div class="number">'+icon('phone')+'2027</div><p>Короткий номер линии проекта. Анкета не нужна. Не ждите ответа по заявке.</p><p class="muted">Демо · Номер из описания проекта. График и доступность линии должен подтвердить фонд. Звонки отключены.</p>',primary('preview','Позвонить · 2027 (демо)')+link('close','Вернуться в чат',true));
 }
 function settings(){
- show('О прототипе','<p>«Рядом» — пример чат-бота для фонда «Дерево жизни». Это демонстрация без подключения к MAX или сотрудникам фонда.</p><p>Используйте вымышленные данные. При перезагрузке страницы переписка исчезнет.</p><label class="toggle"><input id="fail" type="checkbox" '+(failNext?'checked':'')+'>Имитировать сбой при следующей отправке</label>',primary('close','Продолжить')+link('reset','Очистить чат и начать заново'));
+ show('О прототипе','<p>«Рядом» — пример чат-бота для фонда «Дерево жизни». Это демонстрация без подключения к MAX или сотрудникам фонда.</p><p>Переключайте роли сверху. Подайте заявку с вымышленными данными и откройте её в панели сотрудника. Заявки «Пример» придуманы для демонстрации. Перезагрузка удалит изменения.</p><label class="toggle"><input id="fail" type="checkbox" '+(failNext?'checked':'')+'>Имитировать сбой при следующей отправке</label>',primary('close','Продолжить')+link('reset','Сбросить демо и начать заново'));
 }
 function act(a){
  switch(a){
   case 'urgent':return urgent();
   case 'preview':return show('Демонстрация звонка','<p>Звонок не совершён. В рабочей версии здесь предполагается переход к набору номера <b>2027</b>. На телефонах это нужно проверить вместе с фондом.</p>',primary('close','Вернуться в чат'));
   case 'settings':return settings();
-  case 'rules':return show('Обработка данных','<p>В этом прототипе ответы нужны только для показа анкеты. Они остаются в открытой вкладке и не отправляются в фонд. Чтобы очистить чат, выберите «Меню» и отмените заявку или обновите страницу.</p><p>В рабочей версии планируется передавать имя, формат консультации, способ и безопасное время связи, а при выборе звонка — телефон.</p><p class="muted">До запуска фонд предоставит официальные правила обработки данных и текст согласия.</p>',primary('close','Понятно'));
+  case 'rules':return show('Обработка данных','<p>В этом прототипе ответы видны в чате и панели сотрудника в пределах одной вкладки. Они не отправляются в фонд. Чтобы удалить все тестовые заявки и сообщения, обновите страницу.</p><p>В рабочей версии планируется передавать имя, формат консультации, способ и безопасное время связи, а при выборе звонка — телефон.</p><p class="muted">До запуска фонд предоставит официальные правила обработки данных и текст согласия.</p>',primary('close','Понятно'));
   case 'close':return modal.close();
-  case 'reset':modal.close();failNext=false;status();return home();
+  case 'reset':modal.close();failNext=false;status();resetRequests();home();return switchRole(false);
+  case 'mine':return myList();
+  case 'toStaff':return switchRole(true);
+  case 'withdraw':return cancelRequest();
+  case 'withdrawYes':return withdraw();
+  case 'keep':return modal.close();
+  case 'finishYes':{
+   modal.close();
+   const r=findRequest(selected);
+   if(!desk.hidden&&r?.state==='work')changePhase(r,'done','Сотрудник завершил обработку');
+   return;
+  }
   case 'home':
    if(isForm())return show('Вернуться в меню?','<p>Заполнение прервётся, а ответы будут удалены.</p>',primary('close','Продолжить заполнение')+link('discard','Отменить заявку и выйти'));
    return home();
@@ -420,12 +667,14 @@ function act(a){
    if(failNext){failNext=false;status();return review(true)}
    return finish(false);
   case 'edit':return edit();
+  case 'undoDial':data.channel='В MAX';return step('channel');
   case 'review':return review();
   case 'intro':return start();
   case 'book':own('Записаться на консультацию');return start();
   case 'faq':own('Частые вопросы');return faq();
   case 'contact':own('Связаться с сотрудником');return contact();
  }
+ if(a.startsWith('ticket-'))return showTicket(findRequest(a.slice(7)));
  if(/^q[0-5]$/.test(a)){const i=Number(a.slice(1));own(questions[i][0]);return answer(i)}
  if(Object.hasOwn(fields,a))return step(a);
  const values={remote:'По телефону',office:'Очно',max:'В MAX',dial:'По телефону',morning:'Утром',day:'Днём',evening:'Вечером',sample:'Саша',samplePhone:'+7 (000) 000-00-00'};
@@ -436,7 +685,7 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest('button[data-act]');
  if(!b)return;
  const a=b.dataset.act;
- if(!['urgent','rules','settings','home','preview','close'].includes(a))msg.value='';
+ if(desk.hidden&&!['urgent','rules','settings','home','preview','close','withdraw','keep','toStaff'].includes(a))msg.value='';
  act(a);
 });
 document.addEventListener('change',ev=>{
@@ -450,6 +699,9 @@ $('form').addEventListener('submit',e=>{
  msg.value='';
  if(/сроч|экстрен|^помощь[!. ]*$|нуж(на|ен) (мне )?(помощ|психолог)|помощь сейчас|помогите|помоги( |$|!)|мне плохо|страшно|опасност|не хочу жить|суицид|покончить с собой|2027|позвонить психологу/.test(t))return urgent();
  if(/^\/?(меню|главное меню|старт|start|сначала)$/.test(t))return act('home');
+ if(page==='ticket'&&/^отменить заявку$/.test(t))return cancelRequest();
+ if(page==='ticket'&&userMessage(s))return;
+ if(!isForm()&&mine().length&&/мои заявки|статус заявки/.test(t))return myList();
  if(isForm()&&/^отмен/.test(t))return act('cancel');
  if(Object.hasOwn(fields,page)){
   if(page==='name'&&(!/^[\p{L} .’'\-]{1,40}$/u.test(s)||!/[\p{L}]/u.test(s)))return step(page,'Введите имя или псевдоним до 40 букв, например Саша.');
@@ -476,6 +728,274 @@ $('form').addEventListener('submit',e=>{
  own(s);page='answer';
  say('<strong>Я могу помочь с записью и частыми вопросами.</strong><p>Если нужного ответа нет, можно обратиться к сотруднику фонда. В демо связь с ним отключена.</p>',btn('contact','Связаться с сотрудником')+faqLink()+book()+menuLink());
 });
+// The demo lives in one tab. No storage, remote calls or connection to the real bot.
+const desk=$('#desk'), app=$('#app'), search=$('#search');
+const phases={
+ all:['Все'],new:['Новые','Новая'],work:['В работе','В работе'],
+ done:['Завершены','Завершена'],cancelled:['Отменены','Отменена']
+};
+const clockText=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+const now=()=>Date.now();
+const eventLine=(text,from='note',time=now())=>({text,from,time});
+const openTicket=r=>r.state==='new'||r.state==='work';
+const tag=r=>'<span class="tag '+r.state+'">'+phases[r.state][1]+'</span>';
+const monogram=r=>'<span aria-hidden="true" class="monogram tone'+(r.id%5)+'">'+safe(r.name.slice(0,1).toUpperCase())+'</span>';
+const narrow=matchMedia('(max-width:800px)');
+let requests=[], nextId, selected, filter, current, savedScroll;
+function resetRequests(){
+ const examples=[
+  ['Анна','Очно','В MAX','После 17:00','new',6],
+  ['Михаил','По телефону','По телефону','Днём','new',19],
+  ['Вера','Очно','В MAX','С 14 до 16 часов','work',32],
+  ['Илья','По телефону','В MAX','Вечером','work',48],
+  ['Алиса','Очно','По телефону','Утром','done',75]
+ ];
+ requests=examples.map(([name,format,channel,time,state,minutes],i)=>{
+  const created=now()-minutes*60000;
+  const r={id:105-i,name,format,channel,time,state,created,example:true,
+   phone:channel==='В MAX'?'':'+7 (000) 000-00-0'+i,log:[eventLine('Заявка поступила', 'note', created)]};
+  if(state!=='new')r.log.push(eventLine('Сотрудник взял заявку в работу','note',created+60000));
+  if(state==='work')r.log.push(eventLine('Здравствуйте, '+name+'! Удобно сейчас обсудить время консультации?','staff',created+120000));
+  if(state==='done')r.log.push(eventLine('Обработка завершена','note',created+240000));
+  return r;
+ });
+ nextId=106;selected=requests[0].id;current=null;filter='all';search.value='';savedScroll=0;
+ desk.classList.remove('opened');
+ $('#list').replaceChildren();$('#detail').replaceChildren();
+ badges();
+}
+const findRequest=id=>requests.find(r=>r.id===Number(id));
+const mine=()=>requests.filter(r=>!r.example);
+function badges(){
+ const total=key=>requests.filter(r=>r[key]).length||'';
+ $('#asStaff .counter').textContent=total('forStaff');
+ $('#asUser .counter').textContent=total('forUser');
+}
+function entry(r,text,from='note'){
+ r.log.push(eventLine(text,from));
+ if(!r.example)r[desk.hidden?'forStaff':'forUser']=true;
+ badges();
+}
+function requestLink(r){
+ return '<button class="request-link" data-act="ticket-'+r.id+'"><b>Заявка №'+r.id+'</b>'+tag(r)+icon('arrow')+
+  '<small>'+(r.forUser?'Есть обновление · ':'')+safe(r.format)+' · '+safe(r.time)+'</small></button>';
+}
+function myLinks(){
+ const rows=mine();
+ if(!rows.length)return '';
+ if(rows.length===1)return requestLink(rows[0]);
+ return btn('mine','Мои заявки ('+rows.length+')','calendar');
+}
+function myList(){
+ page='mine';feed.replaceChildren();
+ say('<strong>Мои заявки</strong><p>Здесь видны ваши тестовые заявки в этой вкладке.</p>',mine().map(requestLink).join('')+menuLink());
+}
+function lineHTML(line,role,r){
+ const time=clockText(line.time);
+ if(line.from==='note')return '<div class="history-note">'+safe(line.text)+' · '+time+'</div>';
+ const self=line.from===role;
+ const who=self?'Вы':line.from==='staff'?'Сотрудник фонда':safe(r.name);
+ return '<div class="letter'+(self?' me':'')+'"><small>'+who+' · '+time+'</small>'+safe(line.text)+'</div>';
+}
+function showTicket(r,first=false){
+ if(!r||r.example)return;
+ page='ticket';current=r.id;r.forUser=false;badges();
+ const open=openTicket(r),canWrite=open&&r.channel==='В MAX';
+ feed.replaceChildren();
+ const summary='<div class="thread-title"><strong>Заявка №'+r.id+'</strong>'+tag(r)+'</div>'+
+  '<p>'+safe(r.format)+' · '+safe(r.channel==='В MAX'?'Связь в MAX':'Обратный звонок')+' · '+safe(r.time)+'</p>';
+ const tip=first?'Демо · Заявка принята. Дата и время ещё не согласованы. Откройте режим «Сотрудник», чтобы обработать заявку.':
+  r.state==='cancelled'?'Вы отменили заявку. Переписка закрыта.':
+  r.state==='done'?'Сотрудник завершил обработку. Переписка закрыта.':
+  canWrite?'Для ответа сотруднику используйте поле внизу.':'Вы выбрали звонок. В демо звонки не совершаются.';
+ say(summary+'<p class="muted">'+tip+'</p>');
+ feed.querySelector('.time').remove();
+ const history=document.createElement('div');
+ history.className='dialogue-log';
+ history.innerHTML=r.log.slice(1).map(l=>lineHTML(l,'user',r)).join('');
+ if(history.childElementCount)feed.append(history);
+ const controls=document.createElement('div');controls.className='controls ticket-tools';
+ controls.innerHTML=(first?primary('toStaff','Открыть панель сотрудника'):'')+
+  (open?'<button class="text-action cancel-link" data-act="withdraw">Отменить заявку</button>':'')+
+  (mine().length>1?link('mine','Мои заявки',true):menuLink());
+ feed.append(controls);
+ msg.placeholder=canWrite?'Ответ сотруднику…':'Напишите боту…';
+ if(canWrite)msg.maxLength=600;
+}
+function createRequest(){
+ const id=nextId++;
+ const r={...data,id,created:now(),state:'new',forStaff:true,log:[eventLine('Заявка поступила')]};
+ requests.unshift(r);selected=id;filter='all';search.value='';
+ data={};editing=false;consent=false;msg.value='';
+ showTicket(r,true);
+}
+function cancelRequest(){
+ const r=findRequest(current);
+ if(!r||!openTicket(r)||page!=='ticket')return;
+ show('Отменить заявку №'+r.id+'?','<p>В режиме сотрудника появится статус «Отменена». Обмен сообщениями по этой заявке прекратится.</p>',
+ primary('keep','Оставить заявку')+link('withdrawYes','Да, отменить заявку'));
+}
+function withdraw(){
+ modal.close();
+ const r=findRequest(current);
+ if(!r||page!=='ticket'||!openTicket(r))return;
+ r.state='cancelled';delete r.draft;msg.value='';
+ entry(r,'Пользователь отменил заявку');showTicket(r);
+ selected=r.id;filter='all';search.value='';
+}
+function userMessage(text){
+ const r=findRequest(current);
+ if(!r||!openTicket(r)||r.channel!=='В MAX')return false;
+ entry(r,text,'user');selected=r.id;filter='all';search.value='';
+ showTicket(r);return true;
+}
+function switchRole(staff){
+ if(staff===!desk.hidden)return;
+ if(staff){
+  savedScroll=feed.scrollTop;
+  app.hidden=true;desk.hidden=false;
+  if(page==='ticket'){
+   selected=current;filter='all';search.value='';desk.classList.add('opened');
+  }else if(narrow.matches)desk.classList.remove('opened');
+  renderDesk(true);
+ }else{
+  desk.hidden=true;app.hidden=false;
+  const changed=mine().filter(r=>r.forUser);
+  if(page==='ticket'){
+   const r=findRequest(current);
+   if(r.forUser){
+    showTicket(r);
+    if(!openTicket(r))msg.value='';
+   }else feed.scrollTop=savedScroll;
+  }else if(page==='mine')myList();
+  else if(!isForm()&&changed.length)myList();
+  else feed.scrollTop=savedScroll;
+ }
+ $('#asStaff').setAttribute('aria-pressed',String(staff));
+ $('#asUser').setAttribute('aria-pressed',String(!staff));
+ badges();
+}
+$('#asStaff').onclick=()=>switchRole(true);
+$('#asUser').onclick=()=>switchRole(false);
+
+function metrics(){
+ $('#stats').innerHTML=Object.entries(phases).map(([key,[label]])=>{
+  const count=key==='all'?requests.length:requests.filter(r=>r.state===key).length;
+  return '<button class="metric '+key+'" data-filter="'+key+'" aria-pressed="'+(filter===key)+'"><span>'+label+'</span><b>'+count+'</b></button>';
+ }).join('');
+}
+function rows(){
+ const q=search.value.toLowerCase().trim().replace(/^[№#]\s*/,'');
+ return requests.filter(r=>(filter==='all'||r.state===filter)&&
+  (r.name.toLowerCase().includes(q)||String(r.id).includes(q)));
+}
+function rowHTML(r){
+ return '<button class="ticket" aria-current="'+(r.id===selected)+'" data-id="'+r.id+'">'+monogram(r)+
+ '<span class="ticket-body"><span class="ticket-name"><b>'+safe(r.name)+'</b>'+
+ (r.forStaff?'<i class="unread" aria-label="Обновление"></i>':'')+
+ '<time>'+clockText(r.created)+'</time></span>'+
+ '<span class="ticket-sub">№'+r.id+' · '+safe(r.format)+'</span>'+
+ '<span class="ticket-foot">'+tag(r)+'<small>'+(r.example?'Пример':'Из чата')+'</small></span></span></button>';
+}
+function renderDesk(reveal=false){
+ metrics();
+ const matches=rows();
+ const r=matches.find(r=>r.id===selected)||matches[0];
+ selected=r?.id;
+ if(r&&(!narrow.matches||desk.classList.contains('opened')))r.forStaff=false;
+ badges();
+ $('#list').innerHTML=matches.length?matches.map(rowHTML).join(''):
+  '<div class="empty">Таких заявок нет.'+linkStaff('clear','Показать все')+'</div>';
+ if(reveal)$('#list [aria-current=true]')?.scrollIntoView({block:'nearest'});
+ renderDetail(r);
+}
+const linkStaff=(key,text)=>'<button class="text-action" data-operation="'+key+'">'+text+'</button>';
+const action=(key,text,ico='',style='')=>'<button class="action '+style+'" data-operation="'+key+'">'+(ico?icon(ico):'')+text+'</button>';
+function renderDetail(r){
+ const detail=$('#detail');
+ if(!r){
+  detail.innerHTML='<div class="empty">Выберите другую категорию или измените поиск.</div>';
+  return;
+ }
+ const waiting=r.state==='new'&&r.log.length===1;
+ const next=waiting?'':r.state==='new'?action('take','Взять в работу','deskIcon'):
+  r.state==='work'?action('finish','Завершить','checkIcon','outline'):
+  r.state==='done'?action('reopen','Вернуть в работу','','outline'):'';
+ const fact=(title,ico,value,cls='')=>'<div class="'+cls+'"><dt>'+icon(ico)+title+'</dt><dd>'+safe(value)+'</dd></div>';
+ const info=fact('Консультация','calendar',r.format)+fact('Способ связи',r.phone?'phone':'help',r.channel)+
+  fact('Время связи','clockIcon',r.time)+(r.phone?fact('Телефон · демо','phone',r.phone,'tel'):'');
+ const invitation=waiting?'<div class="waiting">'+$('#letterArt').innerHTML+
+  '<b>Новая заявка</b><p>'+(r.phone?'Пользователь выбрал обратный звонок. В демо можно отметить звонок без набора номера.':
+  r.example?'Это пример. Для двусторонней переписки создайте свою заявку в режиме «Пользователь».':
+  'Начните переписку здесь. Ответ можно будет прочитать в режиме «Пользователь».')+
+  '</p>'+action('take','Взять в работу','deskIcon')+'</div>':'';
+ let box;
+ if(!openTicket(r))box='<div class="quiet">'+(r.state==='done'?'Обработка завершена.':'Заявка отменена пользователем.')+' Переписка закрыта.</div>';
+ else if(r.state==='new')box='';
+ else if(r.phone)box='<div class="quiet"><span>Демо · Настоящий звонок не совершается.</span>'+
+  (r.called?'Звонок отмечен':action('called','Отметить звонок','phone'))+'</div>';
+ else box='<small>Учитывайте безопасное время связи. Сообщение останется в демо.</small>'+
+  '<form id="staffForm" autocomplete="off"><textarea rows="1" maxlength="600" aria-label="Ответ пользователю" placeholder="Ответ пользователю…" spellcheck="false">'+safe(r.draft||'')+'</textarea>'+
+  '<button class="send" aria-label="Отправить ответ" '+(r.draft?.trim()?'':'disabled')+'>'+icon('send')+'</button></form>';
+ detail.innerHTML='<button data-operation="back" class="back-list">'+icon('back')+'Все заявки</button>'+
+ '<div class="person">'+monogram(r)+'<div class="identity"><h2>'+safe(r.name)+'</h2><small>№'+r.id+' · '+(r.example?'Пример':'Из чата')+' '+tag(r)+'</small></div>'+next+'</div>'+
+ '<dl class="facts">'+info+'</dl><div class="dialogue"><div class="thread'+(waiting?' start':'')+'" role="log" aria-live="polite">'+
+ invitation+r.log.map(l=>lineHTML(l,'staff',r)).join('')+'</div><div class="staff-compose">'+box+'</div></div>';
+ const thread=detail.querySelector('.thread');
+ thread.scrollTop=thread.scrollHeight;
+}
+function changePhase(r,state,line){
+ r.state=state;
+ if(!openTicket(r))delete r.draft;
+ entry(r,line);
+ if(filter!==state)filter='all';
+ renderDesk(true);
+}
+function operate(key){
+ const r=findRequest(selected);
+ if(key==='clear'){filter='all';search.value='';return renderDesk()}
+ if(key==='back'){desk.classList.remove('opened');return renderDesk(true)}
+ if(!r)return;
+ if(key==='take'&&r.state==='new')return changePhase(r,'work','Сотрудник взял заявку в работу');
+ if(key==='reopen'&&r.state==='done')return changePhase(r,'work','Сотрудник вернул заявку в работу');
+ if(key==='finish'&&r.state==='work'){
+  show('Завершить заявку №'+r.id+'?','<p>Переписка закроется. При необходимости вы сможете вернуть заявку в работу.</p>'+
+   (r.draft?.trim()?'<p>Неотправленный ответ будет удалён.</p>':''),primary('finishYes','Завершить обработку')+link('close','Назад'));
+ }
+ if(key==='called'&&r.state==='work'&&r.phone&&!r.called){
+  r.called=true;entry(r,'Сотрудник отметил звонок в демо');renderDesk();
+ }
+}
+desk.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');
+ if(!b)return;
+ if(b.dataset.filter){
+  filter=b.dataset.filter;selected=null;$('#list').scrollTop=0;renderDesk();
+ }else if(b.dataset.id){
+  selected=Number(b.dataset.id);desk.classList.add('opened');
+  renderDesk();$('#detail').scrollTop=0;
+ }else if(b.dataset.operation)operate(b.dataset.operation);
+});
+search.addEventListener('input',()=>{selected=null;$('#list').scrollTop=0;renderDesk()});
+desk.addEventListener('input',e=>{
+ if(e.target.tagName!=='TEXTAREA')return;
+ findRequest(selected).draft=e.target.value;
+ $('#staffForm button').disabled=!e.target.value.trim();
+});
+desk.addEventListener('keydown',e=>{
+ if(e.target.tagName==='TEXTAREA'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){
+  e.preventDefault();e.target.form.requestSubmit();
+ }
+});
+desk.addEventListener('submit',e=>{
+ e.preventDefault();
+ const r=findRequest(selected),text=e.target.querySelector('textarea').value.trim();
+ if(!text||!r||r.state!=='work'||r.channel!=='В MAX')return;
+ delete r.draft;entry(r,text,'staff');renderDesk();
+ $('#staffForm textarea').focus({preventScroll:true});
+});
+narrow.addEventListener('change',()=>{if(!desk.hidden)renderDesk(true)});
+resetRequests();
 home();
 </script>
 <script>
@@ -486,7 +1006,7 @@ function drawLandscape(){
  if(w<=620)return;
  const scale=Math.min(1.6,devicePixelRatio||1,2400/w,1700/h);
  c.width=w*scale;c.height=h*scale;
- const ctx=c.getContext('2d',{alpha:false});
+ const ctx=c.getContext('2d',{alpha:false,willReadFrequently:true});
  ctx.scale(scale,scale);
  let seed=3411;
  const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
